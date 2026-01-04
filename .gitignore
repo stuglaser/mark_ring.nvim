@@ -1,0 +1,21 @@
+# Vim/Neovim
+*.swp
+*.swo
+*.swn
+.*.sw?
+*~
+.netrwhist
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Lua
+luac.out
+
+# Testing
+.test/
+.testenv/
+
+# Doc tags
+doc/tags

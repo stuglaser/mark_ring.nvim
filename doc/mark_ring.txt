@@ -1,0 +1,198 @@
+*mark_ring.txt*  Enhanced mark navigation with ring/stack structure
+
+Author: [Your Name]
+License: MIT
+
+==============================================================================
+CONTENTS                                                  *mark_ring-contents*
+
+    1. Introduction .......................... |mark_ring-introduction|
+    2. Installation .......................... |mark_ring-installation|
+    3. Configuration ......................... |mark_ring-configuration|
+    4. Usage ................................. |mark_ring-usage|
+    5. Commands .............................. |mark_ring-commands|
+    6. API ................................... |mark_ring-api|
+    7. Examples .............................. |mark_ring-examples|
+
+==============================================================================
+1. INTRODUCTION                                       *mark_ring-introduction*
+
+mark_ring.nvim enhances Neovim's mark navigation with a ring/stack structure,
+inspired by Emacs' mark ring. It allows you to maintain a history of mark
+positions and easily navigate between them.
+
+Features:
+  - Per-buffer mark history stack
+  - Quick swap between cursor and mark position
+  - Pop through mark history
+  - Configurable mark letter and stack size
+  - Zero dependencies
+
+==============================================================================
+2. INSTALLATION                                       *mark_ring-installation*
+
+Using vim.pack (Neovim's built-in package manager):
+>lua
+    vim.pack.add({ src = "https://github.com/YOUR_USERNAME/mark_ring.nvim" })
+<
+
+Using lazy.nvim:
+>lua
+    {
+      "YOUR_USERNAME/mark_ring.nvim",
+      config = function()
+        require("mark_ring").setup()
+      end
+    }
+<
+
+==============================================================================
+3. CONFIGURATION                                     *mark_ring-configuration*
+
+Setup the plugin with your preferred options:
+>lua
+    require('mark_ring').setup({
+      mark_letter = 'm',      -- Which mark letter to use
+      max_stack_size = 50,    -- Maximum positions to store
+      notify = true           -- Show notifications
+    })
+<
+
+Default configuration:
+>lua
+    {
+      mark_letter = 'm',
+      max_stack_size = 50,
+      notify = true
+    }
+<
+
+Options:~
+    {mark_letter}       (string)  Mark letter to use (default: 'm')
+    {max_stack_size}    (number)  Maximum stack size (default: 50)
+    {notify}            (boolean) Show notifications (default: true)
+
+==============================================================================
+4. USAGE                                                     *mark_ring-usage*
+
+Basic workflow:
+
+1. Set a mark at your current position
+2. Navigate elsewhere in your buffer
+3. Swap between current position and mark
+4. Pop through your mark history when needed
+
+Recommended keybindings:
+>lua
+    local mark_ring = require('mark_ring')
+
+    vim.keymap.set('n', 'mm', mark_ring.set_mark_with_push)
+    vim.keymap.set('n', "<leader>'", mark_ring.swap_point_and_mark)
+    vim.keymap.set('n', '<leader>m<Space>', mark_ring.pop_mark)
+    vim.keymap.set('n', '<leader>mp', mark_ring.pop_penultimate_mark)
+    vim.keymap.set('n', '<leader>m?', mark_ring.show_state)
+<
+
+==============================================================================
+5. COMMANDS                                               *mark_ring-commands*
+
+mark_ring.nvim does not provide any Ex commands. All functionality is
+accessed through Lua API functions. See |mark_ring-api| for details.
+
+==============================================================================
+6. API                                                         *mark_ring-api*
+
+mark_ring.setup({opts})                                   *mark_ring.setup()*
+    Initialize the plugin with custom configuration.
+
+    Parameters:~
+        {opts}  (table) Configuration options
+
+    Example:~
+>lua
+        require('mark_ring').setup({
+          mark_letter = 'm',
+          max_stack_size = 50,
+          notify = true
+        })
+<
+
+mark_ring.set_mark_with_push()                 *mark_ring.set_mark_with_push()*
+    Set a mark at the current cursor position. If a mark already exists,
+    push its position onto the stack before updating.
+
+    Example:~
+>lua
+        vim.keymap.set('n', 'mm', require('mark_ring').set_mark_with_push)
+<
+
+mark_ring.swap_point_and_mark()               *mark_ring.swap_point_and_mark()*
+    Swap the current cursor position with the mark position. The cursor
+    jumps to the mark, and the mark is set to the previous cursor position.
+
+    Example:~
+>lua
+        vim.keymap.set('n', "<leader>'", require('mark_ring').swap_point_and_mark)
+<
+
+mark_ring.pop_mark()                                     *mark_ring.pop_mark()*
+    Jump to the current mark position, then pop the top position from the
+    stack and set it as the new mark.
+
+    Example:~
+>lua
+        vim.keymap.set('n', '<leader>m<Space>', require('mark_ring').pop_mark)
+<
+
+mark_ring.pop_penultimate_mark()             *mark_ring.pop_penultimate_mark()*
+    Jump directly to the top position on the stack and remove it. Useful
+    for skipping the current mark.
+
+    Example:~
+>lua
+        vim.keymap.set('n', '<leader>mp', require('mark_ring').pop_penultimate_mark)
+<
+
+mark_ring.show_state()                                 *mark_ring.show_state()*
+    Display the current state of the mark ring for debugging purposes.
+    Shows cursor position, mark position, and the entire stack.
+
+    Example:~
+>lua
+        vim.keymap.set('n', '<leader>m?', require('mark_ring').show_state)
+<
+
+==============================================================================
+7. EXAMPLES                                               *mark_ring-examples*
+
+Example 1: Basic navigation~
+>
+    1. Position cursor at function definition
+    2. Press `mm` to set mark
+    3. Navigate to function usage elsewhere
+    4. Press `<leader>'` to jump back to definition
+    5. Press `<leader>'` again to return to usage
+<
+
+Example 2: Multiple positions~
+>
+    1. Mark position A with `mm`
+    2. Move to position B
+    3. Mark position B with `mm` (position A is pushed to stack)
+    4. Move to position C
+    5. Mark position C with `mm` (position B is pushed to stack)
+    6. Press `<leader>m<Space>` to pop back to position B
+    7. Press `<leader>m<Space>` to pop back to position A
+<
+
+Example 3: Custom configuration~
+>lua
+    require('mark_ring').setup({
+      mark_letter = 'j',       -- Use mark 'j' instead
+      max_stack_size = 100,    -- Store more positions
+      notify = false           -- Disable notifications
+    })
+<
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
